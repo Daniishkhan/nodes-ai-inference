@@ -1,0 +1,25 @@
+# Production deployment (x86_64 with NVIDIA GPU)
+# Usage: docker-compose -f docker-compose.prod.yml up -d
+#
+# Note: TGI is now in maintenance mode. Using vLLM instead (recommended by HuggingFace)
+
+services:
+  vllm:
+    image: vllm/vllm-openai:latest
+    container_name: vllm
+    ports:
+      - "8080:8000"
+    volumes:
+      - ./models:/root/.cache/huggingface
+    environment:
+      - HUGGING_FACE_HUB_TOKEN=${HF_TOKEN:-}
+    command: --model Qwen/Qwen2.5-7B-Instruct --max-model-len 8192
+    shm_size: '8g'
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped

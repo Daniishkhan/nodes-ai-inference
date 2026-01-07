@@ -1,0 +1,19 @@
+# Local development (Mac M4 / ARM)
+# For production, use docker-compose.prod.yml
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    deploy:
+      resources:
+        limits:
+          memory: 10G
+    restart: unless-stopped
+
+volumes:
+  ollama_data:
